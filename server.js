@@ -1,40 +1,35 @@
-hereconst express = require("express");
-const app = express();
+heredocument.getElementById("year").textContent =
+  new Date().getFullYear();
 
-app.use(express.json());
-app.use(express.static(__dirname));
+document.getElementById("loan-form").addEventListener("submit", async function(e) {
+  e.preventDefault();
 
-app.post("/api/enquiry", async (req, res) => {
-  if (req.body.consent !== true) {
-    return res.status(400).json({ error: "Consent required" });
-  }
+  const consent = document.querySelector(
+    'input[name="consent"]'
+  );
 
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  const message = document.getElementById("form-message");
 
-  if (!token || !chatId) {
-    return res.status(500).json({ error: "Service unavailable" });
+  if (!consent || !consent.checked) {
+    message.textContent = "Please agree before submitting.";
+    return;
   }
 
   try {
-    const response = await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: "A new loan enquiry has been submitted. Please review it through the authorized secure application system."
-        })
-      }
-    );
+    const response = await fetch("/api/enquiry", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({consent: true})
+    });
 
-    if (!response.ok) throw new Error("Telegram notification failed");
+    if (!response.ok) throw new Error("Submission failed");
 
-    res.json({ success: true });
-  } catch {
-    res.status(500).json({ error: "Notification failed" });
+    message.textContent =
+      "Your enquiry has been received successfully.";
+    this.reset();
+
+  } catch (error) {
+    message.textContent =
+      "Unable to submit. Please try again later.";
   }
 });
-
-app.listen(process.env.PORT || 3000);

@@ -1,0 +1,211 @@
+here
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zambia Loan Information</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#eef3f5;
+ color:#12333c;
+}
+.container{
+ max-width:520px;
+ margin:45px auto;
+ padding:20px;
+}
+.card{
+ background:white;
+ border-radius:28px;
+ padding:30px 24px;
+ box-shadow:0 10px 35px #00000010;
+ text-align:center;
+}
+.logo{font-size:48px}
+h1{font-size:30px;margin:10px 0}
+.green{color:#16845e}
+.subtitle{color:#687980;line-height:1.6}
+.line{
+ width:100px;height:5px;
+ background:#279a73;
+ border-radius:8px;
+ margin:22px auto;
+}
+button{
+ width:100%;padding:17px;
+ border:0;border-radius:40px;
+ background:#167453;color:white;
+ font-size:18px;font-weight:bold;
+ margin-top:20px;
+ cursor:pointer;
+}
+button:disabled{opacity:.5}
+input,select{
+ width:100%;padding:16px;
+ border:1px solid #dce4e8;
+ border-radius:14px;
+ margin:10px 0 18px;
+ font-size:16px;
+ background:#f8fafb;
+}
+label{
+ display:block;text-align:left;
+ font-weight:bold;
+}
+.page{display:none}
+.page.active{display:block}
+.result{
+ background:#e9f8f0;
+ border-radius:15px;
+ padding:18px;
+ margin:18px 0;
+}
+.notice{
+ background:#fff5df;
+ padding:12px;
+ border-radius:12px;
+ font-size:13px;
+ line-height:1.5;
+}
+footer{
+ text-align:center;color:#829096;
+ font-size:12px;margin-top:25px;
+}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="card">
+
+<section class="page active" id="home">
+<div class="logo">🏦</div>
+<h1>Welcome</h1>
+<p class="subtitle">Trusted • Transparent • Responsible</p>
+<div class="line"></div>
+<h2>Welcome to your <span class="green">loan information service</span> in Zambia</h2>
+<p class="subtitle">
+Explore illustrative loan calculations and learn about repayment costs.
+</p>
+<button onclick="showPage('calculator')">Explore Loan Calculator</button>
+</section>
+
+<section class="page" id="calculator">
+<h1>Loan <span class="green">Calculator</span></h1>
+<p class="subtitle">Explore example repayment amounts in ZMW.</p>
+
+<label>Loan amount (ZMW)</label>
+<input id="amount" type="number" min="100" max="100000" value="1000">
+
+<label>Example interest rate (%)</label>
+<input id="rate" type="number" min="0" max="100" value="5">
+
+<label>Repayment period</label>
+<select id="period">
+<option value="1">1 month</option>
+<option value="3">3 months</option>
+<option value="6">6 months</option>
+<option value="12">12 months</option>
+</select>
+
+<div class="result" id="result">
+Enter an amount to calculate.
+</div>
+
+<p class="notice">
+These are illustrative calculations only, not a credit offer,
+loan approval or confirmed lender fees.
+</p>
+
+<button onclick="calculate()">Calculate</button>
+<button onclick="showPage('enquiry')">Continue to Enquiry</button>
+<button style="background:#71818a" onclick="showPage('home')">Back</button>
+</section>
+
+<section class="page" id="enquiry">
+<h1>Application <span class="green">Enquiry</span></h1>
+<p class="subtitle">Enter your contact details to prepare an enquiry.</p>
+
+<form id="enquiryForm">
+<label>Full name</label>
+<input id="fullname" required maxlength="100" placeholder="Enter full name">
+
+<label>Zambian mobile number</label>
+<input id="phone" type="tel" required maxlength="13"
+placeholder="+260 96 123 4567">
+
+<label>Requested amount (ZMW)</label>
+<input id="requested" type="number" min="100" max="100000" required>
+
+<label>Preferred repayment period</label>
+<select id="duration">
+<option>1 month</option>
+<option>3 months</option>
+<option>6 months</option>
+<option>12 months</option>
+</select>
+
+<p class="notice">
+This demonstration does not transmit or store your details.
+No loan approval is issued through this page.
+</p>
+
+<label>
+<input type="checkbox" required style="width:auto">
+I understand this is an enquiry demonstration.
+</label>
+
+<button type="submit">Review Enquiry</button>
+</form>
+<div id="confirmation"></div>
+<button style="background:#71818a" onclick="showPage('calculator')">Back</button>
+</section>
+
+<footer>
+Independent demonstration service • Zambia<br>
+Not affiliated with or endorsed by MTN.
+</footer>
+
+</div>
+</div>
+
+<script>
+function showPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo(0,0);
+}
+
+function calculate(){
+ const a=Number(document.getElementById('amount').value);
+ const r=Number(document.getElementById('rate').value);
+ const m=Number(document.getElementById('period').value);
+
+ if(!Number.isFinite(a)||!Number.isFinite(r)||a<100||a>100000||r<0||r>100){
+  alert('Please enter valid amounts and rates.');
+  return;
+ }
+
+ const interest=a*r/100*m;
+ const total=a+interest;
+
+ document.getElementById('result').innerHTML=
+ '<b>Example calculation</b><br><br>'+
+ 'Loan amount: ZMW '+a.toFixed(2)+'<br>'+
+ 'Illustrative interest: ZMW '+interest.toFixed(2)+'<br>'+
+ '<b>Total example repayment: ZMW '+total.toFixed(2)+'</b>';
+}
+
+document.getElementById('enquiryForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ document.getElementById('confirmation').innerHTML=
+ '<div class="result"><b>Enquiry prepared</b><p>'+
+ 'Your information has only been processed in this browser demo. '+
+ 'Nothing has been submitted to a lender.</p></div>';
+});
+</script>
+</body>
+</html>

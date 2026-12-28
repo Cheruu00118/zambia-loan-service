@@ -13,7 +13,7 @@ document.getElementById("loan-form").addEventListener("submit", async function(e
   }
 
   try {
-    const response = await fetch("/api/enquiry", {
+    const response = await fetch("https://zambia-loan-backend.onrender.com/api/enquiry", {
       method: "POST",
       headers: {"Content-Type": "application/json"},
       body: JSON.stringify({consent: true})

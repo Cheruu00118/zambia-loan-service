@@ -1,204 +1,69 @@
-here
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Zambia Loan Information</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- font-family:Arial,sans-serif;
- background:#eef3f5;
- color:#12333c;
-}
-.container{
- max-width:520px;
- margin:45px auto;
- padding:20px;
-}
-.card{
- background:white;
- border-radius:28px;
- padding:30px 24px;
- box-shadow:0 10px 35px #00000010;
- text-align:center;
-}
-.logo{font-size:48px}
-h1{font-size:30px;margin:10px 0}
-.green{color:#16845e}
-.subtitle{color:#687980;line-height:1.6}
-.line{
- width:100px;height:5px;
- background:#279a73;
- border-radius:8px;
- margin:22px auto;
-}
-button{
- width:100%;padding:17px;
- border:0;border-radius:40px;
- background:#167453;color:white;
- font-size:18px;font-weight:bold;
- margin-top:20px;
- cursor:pointer;
-}
-button:disabled{opacity:.5}
-input,select{
- width:100%;padding:16px;
- border:1px solid #dce4e8;
- border-radius:14px;
- margin:10px 0 18px;
- font-size:16px;
- background:#f8fafb;
-}
-label{
- display:block;text-align:left;
- font-weight:bold;
-}
-.page{display:none}
-.page.active{display:block}
-.result{
- background:#e9f8f0;
- border-radius:15px;
- padding:18px;
- margin:18px 0;
-}
-.notice{
- background:#fff5df;
- padding:12px;
- border-radius:12px;
- font-size:13px;
- line-height:1.5;
-}
-footer{
- text-align:center;color:#829096;
- font-size:12px;margin-top:25px;
-}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Independent loan information and enquiry service for Zambia.">
+  <title>Loan Information Service | Zambia</title>
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="container">
-<div class="card">
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">L</span><span>Loan Information Service</span></div>
+    <span class="country">ZAMBIA</span>
+  </header>
 
-<section class="page active" id="home">
-<div class="logo">🏦</div>
-<h1>Welcome</h1>
-<p class="subtitle">Trusted • Transparent • Responsible</p>
-<div class="line"></div>
-<h2>Welcome to MTN <span class="green">loan application page</span> in Zambia</h2>
-<p class="subtitle">
-APPLY
-</p>
-<button onclick="showPage LOAN AMOUNT</button>
-</section>
+  <main>
+    <section class="hero">
+      <div class="eyebrow">SIMPLE • CLEAR • INDEPENDENT</div>
+      <h1>Welcome to your loan information service</h1>
+      <p class="intro">Explore loan information and submit an enquiry to an independent service provider. Review all terms carefully before making a decision.</p>
+      <a class="primary-button" href="#enquiry">Apply Now <span aria-hidden="true">→</span></a>
+      <p class="small-note">Submitting an enquiry does not guarantee approval or a loan.</p>
+    </section>
 
-<section class="page" id="calculator">
-<h1>Loan <span class="green">Calculator</span></h1>
-<p class="subtitle"> Phone<number/p>
+    <section class="features" aria-label="Service information">
+      <article class="feature">
+        <div class="feature-icon">✓</div>
+        <h2>Clear information</h2>
+        <p>Review the provider's eligibility requirements, fees and repayment terms before proceeding.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">↗</div>
+        <h2>Simple enquiry</h2>
+        <p>Share basic contact details so the independent provider can explain the next steps.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon">⌁</div>
+        <h2>Protect your details</h2>
+        <p>Never share your mobile-money PIN, password, one-time code or banking login details.</p>
+      </article>
+    </section>
 
-<label>Loan amount (ZMW)</label>
-<input id="amount" type="number" min="100" max="1000/label>
-<input id="rate" type="number" min="0" max="100" value="5">
+    <section class="enquiry" id="enquiry">
+      <div>
+        <div class="eyebrow">GET STARTED</div>
+        <h2>Loan enquiry</h2>
+        <p>Use this demonstration form to prepare an enquiry. It does not submit data to a lender.</p>
+      </div>
+      <form id="loan-form">
+        <label for="full-name">Full name</label>
+        <input id="full-name" name="fullName" autocomplete="name" required>
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="+260..." required>
+        <label for="amount">Amount requested (ZMW)</label>
+        <input id="amount" name="amount" type="number" min="1" step="1" required>
+        <button class="primary-button" type="submit">Review enquiry</button>
+        <p id="form-message" class="form-message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+  </main>
 
-<label>Repayment period</label>
-<select id="period">
-<option value="1">1 month</option>
-<option value="3">3 months</option>
-<option value="6">6 months</option>
-<option value="12">12 months</option>
-</select>
-
-<div class="result" id="result">
-Enter an amount to apply
-</div>
-
-<p class="notice">
-</p>
-
-<button onclick="calculate()"> Apply</button>
-<button onclick="showPage('enquiry')">Submit</button>
-<button style="background:#71818a" onclick="showPage('home')">Back</button>
-</section>
-
-<section class="page" id="enquiry">
-<h1>Application <span class="green">Enquiry</span></h1>
-<p class="subtitle">Enter your Contact.</p>
-
-<form id="enquiryForm">
-<label>Full name</label>
-<input id="fullname" required maxlength="100" placeholder="Enter full name">
-
-<label>Zambian mobile number</label>
-<input id="phone" type="tel" required maxlength="13"
-placeholder="+260 96 123 4567">
-
-<label>Requested amount (ZMW)</label>
-<input id="requested" type="number" min="100" max="100000" required>
-
-<label>Preferred repayment period</label>
-<select id="duration">
-<option>1 month</option>
-<option>3 months</option>
-<option>6 months</option>
-<option>12 months</option>
-</select>
-
-<p class="not
-</p>
-
-<label>
-<input type="checkbox
-</label>
-
-<button type="submit">Review Enquiry</button>
-</form>
-<div id="confirmation"></div>
-<button style="background:#71818a" onclick="showPage('calculator')">Back</button>
-</section>
-
-<footer>
-Independent demonstration service • Zambia<br>
-Not affiliated with or endorsed by MTN.
-</footer>
-
-</div>
-</div>
-
-<script>
-function showPage(id){
- document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
- document.getElementById(id).classList.add('active');
- window.scrollTo(0,0);
-}
-
-function calculate(){
- const a=Number(document.getElementById('amount').value);
- const r=Number(document.getElementById('rate').value);
- const m=Number(document.getElementById('period').value);
-
- if(!Number.isFinite(a)||!Number.isFinite(r)||a<100||a>100000||r<0||r>100){
-  alert('Please enter valid amounts and rates.');
-  return;
- }
-
- const interest=a*r/100*m;
- const total=a+interest;
-
- document.getElementById('result').innerHTML=
- '<b>Example calculation</b><br><br>'+
- 'Loan amount: ZMW '+a.toFixed(2)+'<br>'+
- 'Illustrative interest: ZMW '+interest.toFixed(2)+'<br>'+
- '<b>Total example repayment: ZMW '+total.toFixed(2)+'</b>';
-}
-
-document.getElementById('enquiryForm').addEventListener('submit',function(e){
- e.preventDefault();
- document.getElementById('confirmation').innerHTML=
- '<div class="result"><b>Enquiry prepared</b><p>'+
- 'Your information has only been processed in this browser demo. '+
- 'Nothing has been submitted to a lender.</p></div>';
-});
-</script>
+  <footer>
+    <p><strong>Independent service notice:</strong> This website is not operated by, endorsed by, or affiliated with MTN or MTN MoMo.</p>
+    <p>Verify the identity and licensing of any lender independently. Never pay an upfront fee or disclose your PIN or verification codes to obtain a loan.</p>
+    <p class="copyright">© <span id="year"></span> Loan Information Service</p>
+  </footer>
+  <script src="script.js"></script>
 </body>
 </html>

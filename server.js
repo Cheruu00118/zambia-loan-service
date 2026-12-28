@@ -1,35 +1,54 @@
-heredocument.getElementById("year").textContent =
-  new Date().getFullYear();
+hereconst express = require("express");
 
-document.getElementById("loan-form").addEventListener("submit", async function(e) {
-  e.preventDefault();
+const app = express();
+app.use(express.json());
 
-  const consent = document.querySelector(
-    'input[name="consent"]'
-  );
+app.post("/api/enquiry", async (req, res) => {
+  if (req.body.consent !== true) {
+    return res.status(400).json({
+      error: "Consent required"
+    });
+  }
 
-  const message = document.getElementById("form-message");
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const chatId = process.env.TELEGRAM_CHAT_ID;
 
-  if (!consent || !consent.checked) {
-    message.textContent = "Please agree before submitting.";
-    return;
+  if (!token || !chatId) {
+    return res.status(500).json({
+      error: "Server configuration missing"
+    });
   }
 
   try {
-    const response = await fetch("/api/enquiry", {
-      method: "POST",
-      headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({consent: true})
-    });
+    const result = await fetch(
+      `https://api.telegram.org/bot${token}/sendMessage`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          chat_id: chatId,
+          text: "A new consented loan enquiry has been submitted."
+        })
+      }
+    );
 
-    if (!response.ok) throw new Error("Submission failed");
+    if (!result.ok) {
+      throw new Error("Telegram notification failed");
+    }
 
-    message.textContent =
-      "Your enquiry has been received successfully.";
-    this.reset();
+    res.json({ success: true });
 
   } catch (error) {
-    message.textContent =
-      "Unable to submit. Please try again later.";
+    res.status(500).json({
+      error: "Notification failed"
+    });
   }
+});
+
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
 });

@@ -40,7 +40,47 @@ app.get("/health", async (req, res) => {
     res.status(503).json({ status: "unavailable" });
   }
 });
+app.get("/api/admin/enquiries", async (req, res) => {
+  const password = process.env.ADMIN_PASSWORD;
 
+  if (!password) {
+    return res.status(503).json({
+      error: "Admin access is not configured"
+    });
+  }
+
+  const supplied = req.get("x-admin-password") || "";
+
+  const expectedBuffer = Buffer.from(password);
+  const suppliedBuffer = Buffer.from(supplied);
+
+  if (
+    expectedBuffer.length !== suppliedBuffer.length ||
+    !crypto.timingSafeEqual(expectedBuffer, suppliedBuffer)
+  ) {
+    return res.status(401).json({
+      error: "Unauthorized"
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT reference, applicant_name, phone, amount, created_at
+       FROM enquiries
+       ORDER BY created_at DESC
+       LIMIT 100`
+    );
+
+    res.setHeader("Cache-Control", "no-store");
+    res.json({ enquiries: result.rows });
+
+  } catch (error) {
+    console.error("Admin enquiry retrieval failed:", error.message);
+    res.status(500).json({
+      error: "Unable to retrieve enquiries"
+    });
+  }
+});
 async function initializeDatabase() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS enquiries (

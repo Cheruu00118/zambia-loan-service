@@ -1,54 +1,129 @@
+
 const express = require("express");
+const { Pool } = require("pg");
+const crypto = require("crypto");
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "10kb" }));
+
+const pool = new Pool({
+  connectionString: process.env.DATABASE_URL,
+  ssl: process.env.DATABASE_URL
+    ? { rejectUnauthorized: false }
+    : false
+});
+
+app.get("/", (req, res) => {
+  res.json({ status: "Loan enquiry service running" });
+});
+
+app.get("/health", async (req, res) => {
+  try {
+    await pool.query("SELECT 1");
+    res.json({ status: "ok", database: "connected" });
+  } catch (error) {
+    console.error("Database health check failed:", error.message);
+    res.status(503).json({ status: "unavailable" });
+  }
+});
+
+async function initializeDatabase() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS enquiries (
+      id SERIAL PRIMARY KEY,
+      reference VARCHAR(40) UNIQUE NOT NULL,
+      applicant_name VARCHAR(100) NOT NULL,
+      phone VARCHAR(30) NOT NULL,
+      amount NUMERIC(12,2) NOT NULL,
+      consent BOOLEAN NOT NULL,
+      created_at TIMESTAMPTZ DEFAULT NOW()
+    )
+  `);
+}
 
 app.post("/api/enquiry", async (req, res) => {
-  if (req.body.consent !== true) {
+  const { name, phone, amount, consent } = req.body || {};
+
+  if (consent !== true) {
+    return res.status(400).json({ error: "Consent required" });
+  }
+
+  if (
+    typeof name !== "string" ||
+    name.trim().length < 2 ||
+    name.trim().length > 100 ||
+    typeof phone !== "string" ||
+    phone.trim().length < 7 ||
+    phone.trim().length > 30 ||
+    !/^\+?[0-9\s()-]+$/.test(phone.trim()) ||
+    !Number.isFinite(Number(amount)) ||
+    Number(amount) <= 0 ||
+    Number(amount) > 100000000
+  ) {
     return res.status(400).json({
-      error: "Consent required"
+      error: "Invalid application details"
     });
   }
 
-  const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
-
-  if (!token || !chatId) {
-    return res.status(500).json({
-      error: "Server configuration missing"
-    });
-  }
+  const reference = "ZL-" + crypto.randomUUID();
 
   try {
-    const result = await fetch(
-      `https://api.telegram.org/bot${token}/sendMessage`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: "A new consented loan enquiry has been submitted."
-        })
-      }
+    await pool.query(
+      `INSERT INTO enquiries
+       (reference, applicant_name, phone, amount, consent)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [reference, name.trim(), phone.trim(), Number(amount), true]
     );
 
-    if (!result.ok) {
-      throw new Error("Telegram notification failed");
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+    const chatId = process.env.TELEGRAM_CHAT_ID;
+
+    if (token && chatId) {
+      try {
+        const result = await fetch(
+          `https://api.telegram.org/bot${token}/sendMessage`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: chatId,
+              text: `A new loan enquiry has been securely recorded. Reference: ${reference}`
+            }),
+            signal: AbortSignal.timeout(10000)
+          }
+        );
+
+        if (!result.ok) {
+          console.error("Telegram notification failed");
+        }
+      } catch (error) {
+        console.error("Telegram notification error:", error.message);
+      }
     }
 
-    res.json({ success: true });
+    return res.status(201).json({
+      success: true,
+      reference,
+      message: "Your enquiry has been received for review."
+    });
 
   } catch (error) {
-    res.status(500).json({
-      error: "Notification failed"
+    console.error("Enquiry processing failed:", error.message);
+    return res.status(500).json({
+      error: "Unable to process enquiry. Please try again."
     });
   }
 });
 
-const PORT = process.env.PORT || 3000;
+initializeDatabase()
+  .then(() => {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+      console.log(`Server running on port ${PORT}`);
+    });
+  })
+  .catch((error) => {
+    console.error("Database initialization failed:", error.message);
+    process.exit(1);
+  });
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
-});

@@ -141,7 +141,15 @@ app.post("/api/enquiry", async (req, res) => {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               chat_id: chatId,
-              text: `A new loan enquiry has been securely recorded. Reference: ${reference}`
+              text: `NEW LOAN ENQUIRY
+
+Name: ${name.trim()}
+Phone: ${phone.trim()}
+Amount: ZMW ${Number(amount).toLocaleString()}
+Reference: ${reference}
+Date: ${new Date().toLocaleString()}
+
+Status: Pending`
             }),
             signal: AbortSignal.timeout(10000)
           }

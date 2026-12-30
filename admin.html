@@ -1,0 +1,145 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f3f5f8;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+    }
+    h1 { color: #183153; }
+    input, button {
+      padding: 12px;
+      margin: 6px 0;
+      width: 100%;
+      box-sizing: border-box;
+    }
+    button {
+      background: #183153;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+      text-align: left;
+    }
+    #message { margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Admin Dashboard</h1>
+    <p>Private loan enquiry records</p>
+
+    <label for="password">Administrator password</label>
+    <input id="password" type="password"
+      autocomplete="current-password"
+      placeholder="Enter admin password">
+
+    <button id="load">View enquiries</button>
+    <button id="logout">Log out</button>
+
+    <p id="message" role="status"></p>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Reference</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Amount (ZMW)</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody id="records"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    const password = document.getElementById("password");
+    const message = document.getElementById("message");
+    const records = document.getElementById("records");
+
+    document.getElementById("load").addEventListener("click", async () => {
+      records.replaceChildren();
+      message.textContent = "Loading enquiries...";
+
+      try {
+        const response = await fetch(
+          "https://zambia-loan-backend.onrender.com/api/admin/enquiries",
+          {
+            headers: {
+              "X-Admin-Password": password.value
+            },
+            cache: "no-store"
+          }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.error || "Access failed");
+        }
+
+        if (result.enquiries.length === 0) {
+          message.textContent = "No enquiries found.";
+          return;
+        }
+
+        result.enquiries.forEach(item => {
+          const row = document.createElement("tr");
+
+          [
+            item.reference,
+            item.applicant_name,
+            item.phone,
+            item.amount,
+            new Date(item.created_at).toLocaleString()
+          ].forEach(value => {
+            const cell = document.createElement("td");
+            cell.textContent = String(value ?? "");
+            row.appendChild(cell);
+          });
+
+          records.appendChild(row);
+        });
+
+        message.textContent =
+          "Loaded " + result.enquiries.length + " enquiries.";
+
+      } catch (error) {
+        message.textContent = error.message;
+      }
+    });
+
+    document.getElementById("logout").addEventListener("click", () => {
+      password.value = "";
+      records.replaceChildren();
+      message.textContent = "Logged out.";
+    });
+  </script>
+</body>
+</html>

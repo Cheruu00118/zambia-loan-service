@@ -81,6 +81,84 @@ app.get("/api/admin/enquiries", async (req, res) => {
     });
   }
 });
+app.post("/api/telegram/webhook", async (req, res) => {
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  const supplied = req.get("x-telegram-bot-api-secret-token") || "";
+
+  if (!secret || !supplied) {
+    return res.sendStatus(401);
+  }
+
+  const expectedBuffer = Buffer.from(secret);
+  const suppliedBuffer = Buffer.from(supplied);
+
+  if (
+    expectedBuffer.length !== suppliedBuffer.length ||
+    !crypto.timingSafeEqual(expectedBuffer, suppliedBuffer)
+  ) {
+    return res.sendStatus(401);
+  }
+
+  const callback = req.body?.callback_query;
+
+  if (!callback) {
+    return res.sendStatus(200);
+  }
+
+  const adminId = process.env.TELEGRAM_ADMIN_USER_ID;
+
+  if (
+    !adminId ||
+    String(callback.from?.id) !== String(adminId)
+  ) {
+    return res.sendStatus(200);
+  }
+
+  const match = /^(approve|reject)\|(ZL-[0-9a-f-]{36})$/i
+    .exec(callback.data || "");
+
+  if (!match) {
+    return res.sendStatus(200);
+  }
+
+  const status = match[1].toLowerCase() === "approve"
+    ? "Approved"
+    : "Rejected";
+
+  try {
+    const result = await pool.query(
+      `UPDATE enquiries
+       SET status = $1, reviewed_at = NOW()
+       WHERE reference = $2 AND status = 'Pending'
+       RETURNING reference`,
+      [status, match[2]]
+    );
+
+    const token = process.env.TELEGRAM_BOT_TOKEN;
+
+    if (token) {
+      await fetch(
+        `https://api.telegram.org/bot${token}/answerCallbackQuery`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            callback_query_id: callback.id,
+            text: result.rowCount
+              ? `Enquiry ${status}`
+              : "This enquiry was already reviewed or not found."
+          })
+        }
+      );
+    }
+
+    return res.sendStatus(200);
+
+  } catch (error) {
+    console.error("Telegram review failed:", error.message);
+    return res.sendStatus(500);
+  }
+});
 async function initializeDatabase() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS enquiries (

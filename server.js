@@ -65,7 +65,7 @@ app.get("/api/admin/enquiries", async (req, res) => {
 
   try {
     const result = await pool.query(
-      `SELECT reference, applicant_name, phone, amount, created_at
+      `SELECT reference, applicant_name, phone, amount, status, created_at
        FROM enquiries
        ORDER BY created_at DESC
        LIMIT 100`

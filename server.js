@@ -108,12 +108,18 @@ console.log("Telegram callback received:", Boolean(callback));
 
   const adminId = process.env.TELEGRAM_ADMIN_USER_ID;
 
-  if (
-    !adminId ||
-    String(callback.from?.id) !== String(adminId)
-  ) {
-    return res.sendStatus(200);
-  }
+  console.log(
+  "Telegram admin check:",
+  Boolean(adminId),
+  String(callback.from?.id) === String(adminId)
+);
+
+if (
+  !adminId ||
+  String(callback.from?.id) !== String(adminId)
+) {
+  return res.sendStatus(200);
+}
 
   const match = /^(approve|reject)\|(ZL-[0-9a-f-]{36})$/i
     .exec(callback.data || "");

@@ -90,8 +90,20 @@ async function initializeDatabase() {
       phone VARCHAR(30) NOT NULL,
       amount NUMERIC(12,2) NOT NULL,
       consent BOOLEAN NOT NULL,
+      status VARCHAR(20) NOT NULL DEFAULT 'Pending',
+      reviewed_at TIMESTAMPTZ,
       created_at TIMESTAMPTZ DEFAULT NOW()
     )
+  `);
+
+  await pool.query(`
+    ALTER TABLE enquiries
+    ADD COLUMN IF NOT EXISTS status VARCHAR(20) NOT NULL DEFAULT 'Pending'
+  `);
+
+  await pool.query(`
+    ALTER TABLE enquiries
+    ADD COLUMN IF NOT EXISTS reviewed_at TIMESTAMPTZ
   `);
 }
 

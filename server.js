@@ -101,7 +101,7 @@ app.post("/api/telegram/webhook", async (req, res) => {
   }
 
   const callback = req.body?.callback_query;
-
+console.log("Telegram callback received:", Boolean(callback));
   if (!callback) {
     return res.sendStatus(200);
   }

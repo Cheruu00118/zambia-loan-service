@@ -184,7 +184,11 @@ async function registerTelegramWebhook() {
   const result = await response.json();
 
   if (!response.ok || !result.ok) {
-    console.error("Telegram webhook registration failed");
+    console.error(
+  "Telegram webhook registration failed:",
+  response.status,
+  result.description || "No details returned"
+);
     return;
   }
 

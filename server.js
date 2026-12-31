@@ -159,6 +159,37 @@ app.post("/api/telegram/webhook", async (req, res) => {
     return res.sendStatus(500);
   }
 });
+async function registerTelegramWebhook() {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
+
+  if (!token || !secret) {
+    console.error("Telegram webhook configuration missing");
+    return;
+  }
+
+  const response = await fetch(
+    `https://api.telegram.org/bot${token}/setWebhook`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        url: "https://zambia-loan-backend.onrender.com/api/telegram/webhook",
+        secret_token: secret,
+        allowed_updates: ["callback_query"]
+      })
+    }
+  );
+
+  const result = await response.json();
+
+  if (!response.ok || !result.ok) {
+    console.error("Telegram webhook registration failed");
+    return;
+  }
+
+  console.log("Telegram webhook registered successfully");
+}
 async function initializeDatabase() {
   await pool.query(`
     CREATE TABLE IF NOT EXISTS enquiries (

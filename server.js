@@ -86,7 +86,8 @@ app.post("/api/telegram/webhook", async (req, res) => {
   const supplied = req.get("x-telegram-bot-api-secret-token") || "";
 
   if (!secret || !supplied) {
-    return res.sendStatus(401);
+  console.error("Webhook secret missing");
+  return res.sendStatus(401);
   }
 
   const expectedBuffer = Buffer.from(secret);

@@ -116,8 +116,9 @@
             item.reference,
             item.applicant_name,
             item.phone,
-            item.amount,
-            new Date(item.created_at).toLocaleString()
+           item.amount,
+item.status,
+new Date(item.created_at).toLocaleString()
           ].forEach(value => {
             const cell = document.createElement("td");
             cell.textContent = String(value ?? "");

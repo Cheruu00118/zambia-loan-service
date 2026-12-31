@@ -239,7 +239,21 @@ Amount: ZMW ${Number(amount).toLocaleString()}
 Reference: ${reference}
 Date: ${new Date().toLocaleString()}
 
-Status: Pending`
+Status: Pending`,
+              reply_markup: {
+                inline_keyboard: [
+                  [
+                    {
+                      text: "Approve",
+                      callback_data: `approve|${reference}`
+                    },
+                    {
+                      text: "Reject",
+                      callback_data: `reject|${reference}`
+                    }
+                  ]
+                ]
+              }
             }),
             signal: AbortSignal.timeout(10000)
           }

@@ -46,10 +46,49 @@ document.getElementById("loan-form").addEventListener("submit", async function(e
       throw new Error(result.error || "Submission failed");
     }
 
-    message.textContent =
-      "Enquiry received. Reference: " + result.reference;
+    const reference = result.reference;
 
-    this.reset();
+message.textContent =
+  "Enquiry received. Reference: " + reference +
+  ". Your application is Pending. Checking for updates...";
+
+this.reset();
+
+const checkStatus = async () => {
+  try {
+    const statusResponse = await fetch(
+      "https://zambia-loan-backend.onrender.com/api/application-status/" +
+      encodeURIComponent(reference),
+      { cache: "no-store" }
+    );
+
+    const statusResult = await statusResponse.json();
+
+    if (!statusResponse.ok) {
+      throw new Error("Status check failed");
+    }
+
+    if (statusResult.status === "Approved") {
+      message.textContent =
+        "Good news! Your enquiry has been approved. " +
+        "Follow the verified next-step instructions from the lender.";
+      return;
+    }
+
+    if (statusResult.status === "Rejected") {
+      message.textContent =
+        "Your enquiry has been rejected. Thank you for your application.";
+      return;
+    }
+
+    setTimeout(checkStatus, 5000);
+
+  } catch (error) {
+    setTimeout(checkStatus, 10000);
+  }
+};
+
+setTimeout(checkStatus, 5000);
 
   } catch (error) {
     message.textContent =

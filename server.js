@@ -81,6 +81,44 @@ app.get("/api/admin/enquiries", async (req, res) => {
     });
   }
 });
+app.get("/api/application-status/:reference", async (req, res) => {
+  const reference = req.params.reference;
+
+  if (!/^ZL-[0-9a-f-]{36}$/i.test(reference)) {
+    return res.status(400).json({
+      error: "Invalid application reference"
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT reference, status
+       FROM enquiries
+       WHERE reference = $1`,
+      [reference]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).json({
+        error: "Application not found"
+      });
+    }
+
+    res.setHeader("Cache-Control", "no-store");
+
+    return res.json({
+      reference: result.rows[0].reference,
+      status: result.rows[0].status
+    });
+
+  } catch (error) {
+    console.error("Application status error:", error.message);
+
+    return res.status(500).json({
+      error: "Unable to check application status"
+    });
+  }
+});
 app.post("/api/telegram/webhook", async (req, res) => {
   const secret = process.env.TELEGRAM_WEBHOOK_SECRET;
   const supplied = req.get("x-telegram-bot-api-secret-token") || "";

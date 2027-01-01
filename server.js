@@ -132,7 +132,7 @@ if (
     ? "Approved"
     : "Rejected";
 
-  try {
+    try {
     const result = await pool.query(
       `UPDATE enquiries
        SET status = $1, reviewed_at = NOW()
@@ -144,19 +144,55 @@ if (
     const token = process.env.TELEGRAM_BOT_TOKEN;
 
     if (token) {
-      await fetch(
-        `https://api.telegram.org/bot${token}/answerCallbackQuery`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            callback_query_id: callback.id,
-            text: result.rowCount
-              ? `Enquiry ${status}`
-              : "This enquiry was already reviewed or not found."
-          })
+      try {
+        const message = result.rowCount
+          ? `Enquiry ${status} successfully.`
+          : "This enquiry was already reviewed or not found.";
+
+        await fetch(
+          `https://api.telegram.org/bot${token}/answerCallbackQuery`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              callback_query_id: callback.id,
+              text: message
+            })
+          }
+        );
+
+        if (
+          result.rowCount &&
+          callback.message?.chat?.id &&
+          callback.message?.message_id
+        ) {
+          const originalText = callback.message.text || "Loan enquiry";
+
+          const editResponse = await fetch(
+            `https://api.telegram.org/bot${token}/editMessageText`,
+            {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                chat_id: callback.message.chat.id,
+                message_id: callback.message.message_id,
+                text: `${originalText}\n\nDecision: ${status}`,
+                reply_markup: {
+                  inline_keyboard: []
+                }
+              })
+            }
+          );
+
+          const editResult = await editResponse.json();
+
+          if (!editResult.ok) {
+            console.error("Telegram message update failed:", editResult.description);
+          }
         }
-      );
+      } catch (telegramError) {
+        console.error("Telegram response error:", telegramError.message);
+      }
     }
 
     return res.sendStatus(200);
@@ -164,7 +200,7 @@ if (
   } catch (error) {
     console.error("Telegram review failed:", error.message);
     return res.sendStatus(500);
-  }
+    }
 });
 async function registerTelegramWebhook() {
   const token = process.env.TELEGRAM_BOT_TOKEN;
